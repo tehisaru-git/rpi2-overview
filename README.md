@@ -1,53 +1,53 @@
-# Raspberry Pi 2 Overview
+# Raspberry Pi 2 ülevaade
 
-This repository documents the current Raspberry Pi 2 setup used for:
+See repo kirjeldab praegust Raspberry Pi 2 seadistust, mida kasutatakse:
 
-- electricity price display on a directly connected HDMI screen
-- local automation building blocks for future greenhouse control
-- secure remote access through Tailscale
-- a minimal public health-check endpoint through Tailscale Funnel
+- elektri hinna kuvamiseks otse HDMI ekraanil
+- tulevase kasvuhoone automaatika baasina
+- turvaliseks kaugjuurdepääsuks Tailscale'i kaudu
+- minimaalse avaliku kontroll-URL-i jaoks Tailscale Funneli kaudu
 
-## Hardware
+## Riistvara
 
-- Device: Raspberry Pi 2 Model B v1.1
-- Storage: microSD card with Raspberry Pi OS Lite
-- Display mode: terminal-based fullscreen price view on `tty1`
+- Seade: Raspberry Pi 2 Model B v1.1
+- Andmekandja: microSD kaart Raspberry Pi OS Lite süsteemiga
+- Kuvaviis: terminalipõhine täisekraani hinnavaade `tty1` peal
 
-## Operating System
+## Operatsioonisüsteem
 
-- OS family: Raspberry Pi OS Lite (Bookworm, 32-bit)
+- OS: Raspberry Pi OS Lite (Bookworm, 32-bit)
 - Hostname: `bookworm`
-- Remote admin: SSH enabled
+- Kaugadministreerimine: SSH on lubatud
 
-## Main Components
+## Põhikomponendid
 
-### 1. Electricity Price Screen
+### 1. Elektrihinna ekraan
 
-Purpose:
-- fetch Estonia day-ahead electricity prices
-- show them on the local HDMI display
+Eesmärk:
+- tõmmata Eesti day-ahead elektrihinnad
+- kuvada need kohalikul HDMI ekraanil
 
-Data source:
-- Elering NPS API
+Andmeallikas:
+- Eleringi NPS API
 
-Implementation:
-- app: `elhind-display/elhind_display.py`
-- config: `elhind-display/config.json`
-- systemd unit: `elhind-display/systemd/elhind-screen.service`
+Teostus:
+- rakendus: `elhind-display/elhind_display.py`
+- konfiguratsioon: `elhind-display/config.json`
+- systemd teenus: `elhind-display/systemd/elhind-screen.service`
 
-Behavior:
-- runs on `tty1`
-- displays prices in `c/kWh`
-- VAT-inclusive display
-- supports hourly view and optional 15-minute view
-- shows negative prices below a zero line
-- keeps a small history window and all known future prices
+Käitumine:
+- jookseb `tty1` peal
+- kuvab hinnad ühikus `c/kWh`
+- kuvab hinnad käibemaksuga
+- toetab tunnivaadet ja vajadusel 15 minuti vaadet
+- kuvab negatiivsed hinnad nulljoonest allpool
+- näitab veidi ajalugu ja kõik teadaolevad tulevased hinnad
 
-Screen control:
-- switch to terminal: `Alt-F2`
-- switch back to price screen: `Alt-F1`
+Ekraani juhtimine:
+- terminali minek: `Alt-F2`
+- hinnakuvale tagasi: `Alt-F1`
 
-Service control:
+Teenuse käsud:
 ```bash
 sudo systemctl status elhind-screen
 sudo systemctl restart elhind-screen
@@ -57,59 +57,59 @@ sudo systemctl start elhind-screen
 
 ### 2. Node-RED
 
-Purpose:
-- future automation logic
-- future dashboards and integrations
+Eesmärk:
+- tulevane automaatikaloogika
+- tulevased dashboardid ja integratsioonid
 
-Current state:
-- installed
-- running as a service
+Praegune seis:
+- paigaldatud
+- töötab teenusena
 
-Default port:
+Vaikeport:
 - `1880`
 
-### 3. Mosquitto MQTT Broker
+### 3. Mosquitto MQTT broker
 
-Purpose:
-- future ESP32 and automation messaging
+Eesmärk:
+- tulevane ESP32 ja automaatika sõnumivahetus
 
-Current state:
-- installed
-- running as a service
+Praegune seis:
+- paigaldatud
+- töötab teenusena
 
-Default port:
+Vaikeport:
 - `1883`
 
 ### 4. Tailscale
 
-Purpose:
-- secure remote access without router port forwarding
-- access over SSH and web interfaces
+Eesmärk:
+- turvaline kaugjuurdepääs ilma ruuteri porte suunamata
+- ligipääs üle SSH ja veebiliideste
 
-Current state:
-- installed
-- connected to tailnet
+Praegune seis:
+- paigaldatud
+- ühendatud tailnetti
 
-Uses:
-- remote SSH access
-- remote Node-RED access
-- public Funnel endpoint
+Kasutus:
+- kaug-SSH
+- kaugjuurdepääs Node-RED-ile
+- avalik Funnel endpoint
 
-### 5. Public OK Endpoint
+### 5. Avalik OK endpoint
 
-Purpose:
-- minimal external connectivity check
+Eesmärk:
+- minimaalne avalik tervisekontrolli URL
 
-Local service:
-- listens on `127.0.0.1:1000`
-- returns plain text:
+Kohalik teenus:
+- kuulab `127.0.0.1:1000`
+- tagastab lihtteksti:
   - `OK`
 
-Implementation:
-- app: `ok-service/ok_http.py`
-- systemd unit: `ok-service/ok-http.service`
+Teostus:
+- rakendus: `ok-service/ok_http.py`
+- systemd teenus: `ok-service/ok-http.service`
 
-Service control:
+Teenuse käsud:
 ```bash
 sudo systemctl status ok-http
 sudo systemctl restart ok-http
@@ -117,21 +117,21 @@ sudo systemctl stop ok-http
 sudo systemctl start ok-http
 ```
 
-Public access:
-- exposed through Tailscale Funnel on HTTPS port `443`
-- public URL:
+Avalik ligipääs:
+- avalikustatud Tailscale Funneli kaudu HTTPS `443` peal
+- avalik URL:
   - `https://bookworm.taila8165b.ts.net/`
 
-Funnel control:
+Funneli käsud:
 ```bash
 tailscale funnel status
 sudo tailscale funnel --https=443 off
 sudo tailscale funnel --https=443 --bg 1000
 ```
 
-## Local File Layout On The Pi
+## Failide paiknemine Raspberry Pi peal
 
-### Electricity price screen
+### Elektrihinna kuva
 
 - `/opt/elhind-display/elhind_display.py`
 - `/etc/elhind-display/config.json`
@@ -142,30 +142,30 @@ sudo tailscale funnel --https=443 --bg 1000
 - `/opt/ok-service/ok_http.py`
 - `/etc/systemd/system/ok-http.service`
 
-## Network Exposure
+## Võrguvaade
 
-### Private access
+### Privaatne ligipääs
 
-- SSH: enabled
-- Node-RED: accessible inside LAN and through Tailscale
-- MQTT: intended for internal use
+- SSH: lubatud
+- Node-RED: kättesaadav LAN-is ja Tailscale'i kaudu
+- MQTT: mõeldud sisemiseks kasutuseks
 
-### Public access
+### Avalik ligipääs
 
-- only the Funnel HTTPS endpoint is intentionally public
-- no direct router port forwarding is required
+- avalikult on eksponeeritud ainult Funneli HTTPS endpoint
+- ruuteris eraldi port forwardingut ei ole vaja
 
-## Update Notes
+## Märkused praeguse hinnakuvamise kohta
 
-Electricity price display logic currently includes:
-- protection against partial hourly aggregation
-- wider hourly bars with spacing
-- readable large-value labels
-- zero-line rendering for negative prices
+Praegune elektrihinna kuva sisaldab:
+- kaitset poolikute tunnihindade vastu
+- tunnitulpade vahelist väikest vahet paremaks loetavuseks
+- suurte hindade lühendatud kuvamist tulpades
+- nulljoont negatiivsete hindade jaoks
 
-## Maintenance Checklist
+## Hoolduse kontrollnimekiri
 
-Useful checks:
+Kasulikud kontrollkäsud:
 ```bash
 uname -a
 cat /etc/os-release
@@ -178,8 +178,8 @@ sudo systemctl status nodered
 sudo systemctl status mosquitto
 ```
 
-## Security Notes
+## Turvalisuse märkused
 
-- No passwords or tokens are stored in this repository.
-- Public access is limited to the explicit Funnel endpoint.
-- Administrative access is intended to happen over SSH and Tailscale.
+- Selles repos ei hoita paroole ega tokeneid.
+- Avalik ligipääs on piiratud teadlikult lubatud Funneli endpointiga.
+- Administreerimine on mõeldud toimuma SSH ja Tailscale'i kaudu.
