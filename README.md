@@ -119,8 +119,7 @@ sudo systemctl start ok-http
 
 Avalik ligipääs:
 - avalikustatud Tailscale Funneli kaudu HTTPS `443` peal
-- avalik URL:
-  - `https://bookworm.taila8165b.ts.net/`
+- konkreetseid Tailscale URL-e ega IP-aadresse selles repos ei avaldata
 
 Funneli käsud:
 ```bash
